@@ -10,12 +10,16 @@
 variables.yml
 **.databricks/
 .databricks
+!**/databricks/data/*
+
+# Terraform
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+*.tfstate*
 
 # Parquet
 *.parquet
-
-# Terraform
-terraform.tfvars
 
 # Large PBF files
 *.osm.pbf
@@ -36,6 +40,3 @@ venv.bak/
 # Byte-code files
 *.pyc
 __pycache__/
-
-# Databricks serverless datasets
-!**/databricks/data/*
