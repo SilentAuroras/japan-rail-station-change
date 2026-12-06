@@ -1,0 +1,10 @@
+folium
+geodatasets
+geopandas
+h3
+h3pandas
+matplotlib
+numpy
+overpy
+pandas
+shapely
