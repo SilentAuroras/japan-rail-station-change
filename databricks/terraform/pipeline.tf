@@ -4,12 +4,12 @@ resource "databricks_repo" "rail_repo" {
 }
 
 // Pipeline declaration
-resource "databricks_pipeline" "rail_pipeline" {
+resource "databricks_pipeline" "station_changes" {
 
   // Name and catalogs
-  name    = "rail_pipeline"
+  name    = "station_changes"
   catalog = "japan_rail"
-  schema  = databricks_schema.rail_station_changes.catalog_name
+  schema  = databricks_schema.stations.catalog_name
 
   // Pipeline settings
   development = false

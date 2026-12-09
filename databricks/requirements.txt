@@ -1,3 +1,4 @@
+apache-sedona
 folium
 geodatasets
 geopandas
