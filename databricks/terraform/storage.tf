@@ -1,0 +1,34 @@
+// Volume for static exports and shape files
+resource "databricks_volume" "data" {
+  name         = "data"
+  comment      = "Volume for static exports and shape files"
+  catalog_name = databricks_schema.stations.catalog_name
+  schema_name  = databricks_schema.stations.name
+  volume_type  = "MANAGED"
+}
+
+// Folder for pbf exports
+resource "databricks_directory" "pbf_exports" {
+  path = "/Volumes/japan_rail/data/pbf_exports/"
+}
+
+// Upload pbf exports to volume - "/Volumes/japan_rail/data/pbf_exports/stations-*.geojson"
+resource "databricks_file" "pbf_exports" {
+  for_each   = fileset("${path.module}/../../data/pbf_exports", "**")
+  source     = "${path.module}/../../data/pbf_exports/${each.value}"
+  path       = "/Volumes/japan_rail/data/pbf_exports/${each.value}"
+  depends_on = [databricks_directory.pbf_exports]
+}
+
+// Folder for reference shape files
+resource "databricks_directory" "shape" {
+  path = "/Volumes/japan_rail/data/shape/"
+}
+
+// Upload Japan reference shape files - "/Volumes/japan_rail/data/shape/"
+resource "databricks_file" "shape" {
+  for_each   = fileset("${path.module}/../../data/shape", "**")
+  source     = "${path.module}/../../data/shape/${each.value}"
+  path       = "/Volumes/japan_rail/data/shape/${each.value}"
+  depends_on = [databricks_directory.shape]
+}

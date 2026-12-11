@@ -21,8 +21,9 @@ terraform.tfvars
 # Parquet
 *.parquet
 
-# Large PBF files
+# Large PBF files and raw pbf folder
 *.osm.pbf
+data/pbf/**
 
 # Data folder for output
 local/data/*
