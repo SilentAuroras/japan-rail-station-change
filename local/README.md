@@ -25,17 +25,3 @@ The two data sources for local analysis need to be downloaded at the following l
    1. <img src="images/2025-distance.png" width="400">
 8. Finally, compare historical snapshots for population and station change trends, and visualize results with Folium maps and matplotlib charts
    1. <img src="images/station-count.png" width="300"> <img src="images/station-change.png" width="300">
-
-### Data Sources
-- Japan stations list (online): Overpass API
-  - Producer: OpenStreetMap contributors (queried via Overpass API instance)
-  - License: Open Database License (ODbL) 1.0 (OpenStreetMap data license)
-- Japan stations list (offline): [Geofabrik](https://download.geofabrik.de/asia)
-  - Producer: Geofabrik GmbH (extracts of OpenStreetMap data)
-  - License: Open Database License (ODbL) 1.0 (OpenStreetMap data license)
-- Japan coastline shp files: [Humdata](https://data.humdata.org/dataset/cod-xa-jpn)
-  - Producer: OCHA Regional Office for Asia and the Pacific (ROAP)
-  - License: Creative Commons Attribution for Intergovernmental Organizations (CC BY-IGO 3.0)
-- Population data: [WorldPop](https://hub.worldpop.org/geodata/summary?id=77823)
-  - Producer: WorldPop
-  - License: Creative Commons Attribution 4.0 International (CC BY 4.0)
