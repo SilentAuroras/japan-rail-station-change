@@ -8,4 +8,4 @@ The goal of this learning project is to identify any correlations between popula
 Three versions of the project exist within the repo, each with their respective readme:
 1. [Databricks](databricks/) - Current version
 2. [Databricks-dab](databricks-dab/) - Older initial rough draft of pipeline
-3. [local](local/) - Initial discovery Jupyter notebook
+3. [Local](local/) - Initial discovery Jupyter notebook
