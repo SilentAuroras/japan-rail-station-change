@@ -7,14 +7,13 @@ resource "databricks_repo" "rail_repo" {
 resource "databricks_pipeline" "station_changes" {
 
   // Name and catalogs
-  name    = "station_changes"
+  name    = "Japan Rail Station Changes"
   catalog = "japan_rail"
-  schema  = databricks_schema.stations.catalog_name
+  schema  = databricks_schema.stations.name
 
   // Pipeline settings
   development = false
   continuous  = false
-  photon      = true
   serverless  = true
 
   // Install dependencies

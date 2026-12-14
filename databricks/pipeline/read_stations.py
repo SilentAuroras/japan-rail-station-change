@@ -1,6 +1,5 @@
 from pyspark import pipelines as dp
 from pyspark.sql import functions as F
-from sedona.spark import SedonaContext
 
 # Table - List of all stations by year
 @dp.table(
@@ -12,10 +11,7 @@ def read_stations():
     Load and parse station list geojson files by year
     :return: stations_df: dataframe of all stations within a given year (year, name, latitude, longitude)
     """
-
-    # Initialize Sedona context
-    sedona = SedonaContext.create(spark)
-
+    
     # Load all the geojson files
     df = (
         spark.read.format("json")

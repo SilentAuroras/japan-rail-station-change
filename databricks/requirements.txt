@@ -1,4 +1,3 @@
-apache-sedona
 folium
 geodatasets
 geopandas
@@ -8,4 +7,5 @@ matplotlib
 numpy
 overpy
 pandas
+rasterio
 shapely
