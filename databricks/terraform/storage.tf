@@ -32,3 +32,16 @@ resource "databricks_file" "shape" {
   path       = "/Volumes/${databricks_volume.data.catalog_name}/${databricks_volume.data.schema_name}/${databricks_volume.data.name}/shape/${each.value}"
   depends_on = [databricks_directory.shape]
 }
+
+// Folder for population data
+resource "databricks_directory" "population" {
+  path = "/Volumes/${databricks_volume.data.catalog_name}/${databricks_volume.data.schema_name}/${databricks_volume.data.name}/population/"
+}
+
+// Upload Japan population files - "/Volumes/japan_rail/stations/data/population/"
+resource "databricks_file" "population" {
+  for_each   = fileset("${path.module}/../data/population", "**")
+  source     = "${path.module}/../data/population/${each.value}"
+  path       = "/Volumes/${databricks_volume.data.catalog_name}/${databricks_volume.data.schema_name}/${databricks_volume.data.name}/population/${each.value}"
+  depends_on = [databricks_directory.population]
+}
