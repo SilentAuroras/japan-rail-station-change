@@ -28,8 +28,8 @@ A list of train stations is created using Geofabrik's OpenStreetMap data exports
 
 Once all exports are downloaded, the following osmium query exported railway stations, and saved the resulting data as GeoJSON files.
 ```bash
-osmium tags-filter <pbf_file> nwr/railway=station -o /tmp/stations.osm.pbf --overwrite || exit 1
-osmium export /tmp/stations.osm.pbf -o "pbf_exports/stations-${year}.geojson" --overwrite || exit 1
+osmium tags-filter <pbf_file> nwr/railway=station -o /tmp/stations.osm.pbf --overwrite
+osmium export /tmp/stations.osm.pbf -o "pbf_exports/stations-${year}.geojson" --overwrite
 ```
 
 These GeoJSON files are added to the [pbf_exports](databricks/data/pbf_exports/) folder which are uploaded to databricks upon terraform execution. These files will be read from the Databricks volume into a ```stations``` table.
