@@ -9,7 +9,6 @@ Three versions of the project exist within the repo, each with their respective 
 2. [Databricks-dab](databricks-dab/) - Older initial rough draft of pipeline
 3. [Local](local/) - Initial discovery Jupyter notebook
 
-### Attribution
 ## Prerequisites
 1. The following tools are necessary for deployment:
    1. Databricks Account + CLI
