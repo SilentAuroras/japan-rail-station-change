@@ -22,7 +22,7 @@ def process_population(batches):
             yield pd.DataFrame(
                 {
                     "year": year,                                   # Year INT
-                    "h3_id": batch['h3_polyfill'],                  # h3_id STRING
+                    "h3_id": batch['h3_id'],                        # h3_id STRING
                     "population": [p['sum'] for p in population],   # population DOUBLE
                 }
             )
