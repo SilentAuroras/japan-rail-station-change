@@ -8,4 +8,5 @@ numpy
 overpy
 pandas
 rasterio
+rasterstats
 shapely

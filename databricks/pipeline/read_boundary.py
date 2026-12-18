@@ -27,7 +27,7 @@ def create_grids():
     grids_df["geometry_wkt"] = grids_df.geometry.to_wkt()
 
     # Keep index and wkt geometry columns
-    grids_df = grids_df[["index", "geometry_wkt"]]
+    grids_df = grids_df[["index", "h3_polyfill", "geometry_wkt"]]
 
     # Return spark df
     return spark.createDataFrame(grids_df)
