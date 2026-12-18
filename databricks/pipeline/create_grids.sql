@@ -1,15 +1,12 @@
--- Define schema
-CREATE OR REPLACE TABLE japan_rail.stations.grids (
+-- Define grids table - join by h3_id: population, grids, stations
+CREATE OR REPLACE MATERIALIZED VIEW japan_rail.stations.grids (
     CONSTRAINT grid_pk PRIMARY KEY (year, h3_id),
     year         INT    NOT NULL,
     h3_id        STRING NOT NULL,
     geometry_wkt STRING NOT NULL,
     population   DOUBLE,
-    stations     ARRAY<STRING>
-);
-
--- Create delta table for ML features
-INSERT INTO japan_rail.stations.grids
+    stations     ARRAY<STRING>,
+) AS
 SELECT
     population_by_grid.year,
     population_by_grid.h3_id,
