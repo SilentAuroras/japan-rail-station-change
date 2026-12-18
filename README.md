@@ -37,6 +37,8 @@ These GeoJSON files are added to the [pbf_exports](databricks/data/pbf_exports/)
 Population Geotiff are downloaded from the WorldPop datasets [here](https://hub.worldpop.org/geodata/listing?id=136
 ). No parsing is necessary, so these files can be found in the [population](databricks/data/population/) folder.
 
+## Data flow
+![dataflow](databricks/screenshots/dataflow.png)
 ## Attribution
 - Japan stations list (online): Overpass API
   - Producer: OpenStreetMap contributors (queried via Overpass API instance)
