@@ -16,8 +16,10 @@ resource "databricks_directory" "pbf_exports" {
 resource "databricks_file" "pbf_exports" {
   for_each   = fileset("${path.module}/../data/pbf_exports", "**")
   source     = "${path.module}/../data/pbf_exports/${each.value}"
-  path       = "/Volumes/${databricks_volume.data.catalog_name}/${databricks_volume.data.schema_name}/${databricks_volume.data.name}/pbf_exports/${each.value}"
-  depends_on = [databricks_directory.pbf_exports]
+  path       = "${databricks_directory.pbf_exports.path}/${each.value}"
+  depends_on = [
+    databricks_directory.pbf_exports
+  ]
 }
 
 // Folder for reference shape files
@@ -29,8 +31,10 @@ resource "databricks_directory" "shape" {
 resource "databricks_file" "shape" {
   for_each   = fileset("${path.module}/../data/shape", "**")
   source     = "${path.module}/../data/shape/${each.value}"
-  path       = "/Volumes/${databricks_volume.data.catalog_name}/${databricks_volume.data.schema_name}/${databricks_volume.data.name}/shape/${each.value}"
-  depends_on = [databricks_directory.shape]
+  path       = "${databricks_directory.shape.path}/${each.value}"
+  depends_on = [
+    databricks_directory.shape
+  ]
 }
 
 // Folder for population data
@@ -42,6 +46,8 @@ resource "databricks_directory" "population" {
 resource "databricks_file" "population" {
   for_each   = fileset("${path.module}/../data/population", "**")
   source     = "${path.module}/../data/population/${each.value}"
-  path       = "/Volumes/${databricks_volume.data.catalog_name}/${databricks_volume.data.schema_name}/${databricks_volume.data.name}/population/${each.value}"
-  depends_on = [databricks_directory.population]
+  path       = "${databricks_directory.population.path}/${each.value}"
+  depends_on = [
+    databricks_directory.population
+  ]
 }
