@@ -32,6 +32,35 @@
             "expr": "COUNT(*)",
             "displayName": "Count",
             "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          },
+          {
+            "name": "station_count_by_year",
+            "expr": "COUNT(*)",
+            "window": [
+              {
+                "order": "year",
+                "range": "current"
+              }
+            ],
+            "comment": "Stations in the current year snapshot"
+          },
+          {
+            "name": "prev_year_station_count",
+            "expr": "COUNT(*)",
+            "window": [
+              {
+                "order": "year",
+                "range": "current",
+                "offset": -1.0
+              }
+            ],
+            "comment": "Stations in the previous year snapshot"
+          },
+          {
+            "name": "station_count_yoy_change",
+            "expr": "MEASURE(station_count_by_year) - MEASURE(prev_year_station_count)",
+            "displayName": "Station count change vs previous year",
+            "comment": "Change in station count versus the previous year snapshot"
           }
         ]
       }
@@ -181,7 +210,7 @@
           },
           "position": {
             "x": 0,
-            "y": 5,
+            "y": 9,
             "width": 5,
             "height": 4
           }
@@ -249,8 +278,80 @@
           },
           "position": {
             "x": 5,
-            "y": 5,
+            "y": 9,
             "width": 7,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "yoy_change_bar",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dataset1",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "measure(station_count_yoy_change)",
+                      "expression": "MEASURE(`station_count_yoy_change`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`year` > 2015"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Station count change vs previous year",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "year",
+                  "displayName": "year",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(station_count_yoy_change)",
+                  "displayName": "station_count_yoy_change",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "year",
+                  "displayName": "year",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 12,
             "height": 4
           }
         }
