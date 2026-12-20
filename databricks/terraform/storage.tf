@@ -14,9 +14,9 @@ resource "databricks_directory" "pbf_exports" {
 
 // Upload pbf exports to volume - "/Volumes/japan_rail/stations/data/pbf_exports/stations-*.geojson"
 resource "databricks_file" "pbf_exports" {
-  for_each   = fileset("${path.module}/../data/pbf_exports", "**")
-  source     = "${path.module}/../data/pbf_exports/${each.value}"
-  path       = "${databricks_directory.pbf_exports.path}/${each.value}"
+  for_each = fileset("${path.module}/../data/pbf_exports", "**")
+  source   = "${path.module}/../data/pbf_exports/${each.value}"
+  path     = "${databricks_directory.pbf_exports.path}/${each.value}"
   depends_on = [
     databricks_directory.pbf_exports
   ]
@@ -29,9 +29,9 @@ resource "databricks_directory" "shape" {
 
 // Upload Japan reference shape files - "/Volumes/japan_rail/stations/data/shape/"
 resource "databricks_file" "shape" {
-  for_each   = fileset("${path.module}/../data/shape", "**")
-  source     = "${path.module}/../data/shape/${each.value}"
-  path       = "${databricks_directory.shape.path}/${each.value}"
+  for_each = fileset("${path.module}/../data/shape", "**")
+  source   = "${path.module}/../data/shape/${each.value}"
+  path     = "${databricks_directory.shape.path}/${each.value}"
   depends_on = [
     databricks_directory.shape
   ]
@@ -44,9 +44,9 @@ resource "databricks_directory" "population" {
 
 // Upload Japan population files - "/Volumes/japan_rail/stations/data/population/"
 resource "databricks_file" "population" {
-  for_each   = fileset("${path.module}/../data/population", "**")
-  source     = "${path.module}/../data/population/${each.value}"
-  path       = "${databricks_directory.population.path}/${each.value}"
+  for_each = fileset("${path.module}/../data/population", "**")
+  source   = "${path.module}/../data/population/${each.value}"
+  path     = "${databricks_directory.population.path}/${each.value}"
   depends_on = [
     databricks_directory.population
   ]
