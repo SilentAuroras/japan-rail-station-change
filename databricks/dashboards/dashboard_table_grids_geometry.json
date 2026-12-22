@@ -1,0 +1,178 @@
+{
+  "datasets": [
+    {
+      "name": "dataset1",
+      "displayName": "grids_geometry",
+      "config": {
+        "version": "1.1",
+        "source": "japan_rail.stations.grids_geometry",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    },
+    {
+      "name": "grid_map",
+      "displayName": "Grid Geometry (WKT polygons)",
+      "queryLines": [
+        "SELECT\n",
+        "  h3_id,\n",
+        "  ST_GeomFromWKT(geometry_wkt, 4326) AS grid_geometry\n",
+        "FROM\n",
+        "  japan_rail.stations.grids_geometry"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "page1",
+      "displayName": "New Page",
+      "layout": [
+        {
+          "widget": {
+            "name": "bar_chart1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dataset1",
+                  "fields": [
+                    {
+                      "name": "measure(count)",
+                      "expression": "MEASURE(`count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Grid Count"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "text_box1",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Dashboard for grids\\_geometry table"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 9,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "grid_geometry_map",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "grid_map",
+                  "fields": [
+                    {
+                      "name": "h3_id",
+                      "expression": "`h3_id`"
+                    },
+                    {
+                      "name": "geo(grid_geometry)",
+                      "expression": "ST_ASGEOJSON(`grid_geometry`)"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Grid Geometry Map",
+                  "fields": []
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#2375A8"
+                ],
+                "opacity": 0.8
+              },
+              "version": 1,
+              "widgetType": "choropleth-map",
+              "encodings": {
+                "extra": [
+                  {
+                    "fieldName": "h3_id"
+                  }
+                ],
+                "region": {
+                  "regionType": "custom",
+                  "fieldName": "geo(grid_geometry)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
