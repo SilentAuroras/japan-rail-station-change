@@ -12,3 +12,8 @@ terraform {
 provider "databricks" {
   profile = "DEFAULT"
 }
+
+// Define sql warehouse name - free tier
+data "databricks_sql_warehouse" "starter" {
+  name = "Serverless Starter Warehouse"
+}
