@@ -1,0 +1,546 @@
+{
+  "datasets": [
+    {
+      "name": "population_grid_stats",
+      "displayName": "Grid population stats",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT\n  g.h3_id,\n  p.year,\n  p.population\nFROM japan_rail.stations.grids_geometry AS g\nLEFT JOIN japan_rail.stations.population_by_grid AS p\n  ON g.h3_id = p.h3_id\n",
+        "dimensions": [
+          {
+            "name": "year",
+            "expr": "year"
+          }
+        ],
+        "measures": [
+          {
+            "name": "total_population",
+            "expr": "SUM(population)",
+            "displayName": "Total population"
+          },
+          {
+            "name": "grids_with_population",
+            "expr": "COUNT(DISTINCT CASE WHEN population IS NOT NULL THEN h3_id END)",
+            "displayName": "Grids with population"
+          },
+          {
+            "name": "total_grids",
+            "expr": "COUNT(DISTINCT h3_id)",
+            "displayName": "Grid cells"
+          },
+          {
+            "name": "coverage_pct",
+            "expr": "100.0 * COUNT(DISTINCT CASE WHEN population IS NOT NULL THEN h3_id END) / COUNT(DISTINCT h3_id)",
+            "displayName": "Coverage % of grid cells"
+          }
+        ]
+      }
+    },
+    {
+      "name": "h3_grid_population_map",
+      "displayName": "H3 grid cells with population",
+      "queryLines": [
+        "SELECT\n",
+        "  g.h3_id,\n",
+        "  p.year,\n",
+        "  p.population,\n",
+        "  ST_GeomFromWKT(g.geometry_wkt, 4326) AS grid_geometry\n",
+        "FROM\n",
+        "  japan_rail.stations.grids_geometry AS g\n",
+        "    LEFT JOIN japan_rail.stations.population_by_grid AS p\n",
+        "      ON g.h3_id = p.h3_id"
+      ]
+    },
+    {
+      "name": "grid_yoy_population_change",
+      "displayName": "Grid YoY population change",
+      "queryLines": [
+        "WITH per_year AS (\n",
+        "  SELECT\n",
+        "    p.year,\n",
+        "    p.h3_id,\n",
+        "    SUM(p.population) AS population\n",
+        "  FROM\n",
+        "    japan_rail.stations.population_by_grid AS p\n",
+        "  GROUP BY\n",
+        "    p.year,\n",
+        "    p.h3_id\n",
+        ")\n",
+        "SELECT\n",
+        "  py.year,\n",
+        "  py.h3_id,\n",
+        "  py.population,\n",
+        "  py.population - LAG(py.population) OVER (PARTITION BY py.h3_id ORDER BY py.year) AS yoy_change,\n",
+        "  ST_GeomFromWKT(g.geometry_wkt, 4326) AS grid_geometry\n",
+        "FROM\n",
+        "  per_year AS py\n",
+        "    JOIN japan_rail.stations.grids_geometry AS g\n",
+        "      ON py.h3_id = g.h3_id"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "population_by_grid",
+      "displayName": "Population by Grid",
+      "layout": [
+        {
+          "widget": {
+            "name": "title_text",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Dashboard for population\\_by\\_grid table"
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 7,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "total_population_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "population_grid_stats",
+                  "fields": [
+                    {
+                      "name": "measure(total_population)",
+                      "expression": "MEASURE(`total_population`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total population"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_population)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "grids_with_population_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "population_grid_stats",
+                  "fields": [
+                    {
+                      "name": "measure(grids_with_population)",
+                      "expression": "MEASURE(`grids_with_population`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Grids with population"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(grids_with_population)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "total_grids_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "population_grid_stats",
+                  "fields": [
+                    {
+                      "name": "measure(total_grids)",
+                      "expression": "MEASURE(`total_grids`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Grid cells"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(total_grids)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "coverage_pct_counter",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "population_grid_stats",
+                  "fields": [
+                    {
+                      "name": "measure(coverage_pct)",
+                      "expression": "MEASURE(`coverage_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Coverage % of grid cells"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(coverage_pct)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 2,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "year_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1ff36f8001602b6c8e11ae9eb4645/datasets/01f20162a1f11f1fb97c6d59a178413c_year",
+                "query": {
+                  "datasetName": "h3_grid_population_map",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ff36f8001602b6c8e11ae9eb4645/datasets/01f20162a20d18509c9c9fcf81dc8df0_year",
+                "query": {
+                  "datasetName": "grid_yoy_population_change",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ff36f8001602b6c8e11ae9eb4645/datasets/01f20162a1b8121ba26a632a95b203e3_year",
+                "query": {
+                  "datasetName": "population_grid_stats",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "INTEGER",
+                    "values": [
+                      {
+                        "value": "2026"
+                      }
+                    ]
+                  }
+                }
+              },
+              "version": 2,
+              "disallowAll": true,
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Year",
+                  "fields": []
+                }
+              },
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "year",
+                    "queryName": "dashboards/01f1ff36f8001602b6c8e11ae9eb4645/datasets/01f20162a1f11f1fb97c6d59a178413c_year"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "dashboards/01f1ff36f8001602b6c8e11ae9eb4645/datasets/01f20162a20d18509c9c9fcf81dc8df0_year"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "dashboards/01f1ff36f8001602b6c8e11ae9eb4645/datasets/01f20162a1b8121ba26a632a95b203e3_year"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 0,
+            "width": 5,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "population_map",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "h3_grid_population_map",
+                  "fields": [
+                    {
+                      "name": "population",
+                      "expression": "`population`"
+                    },
+                    {
+                      "name": "geo(grid_geometry)",
+                      "expression": "ST_ASGEOJSON(`grid_geometry`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "IN_RANGE(`population`, 1, NULL)"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "fields": [],
+                  "value": "Population per H3 grid cell"
+                }
+              },
+              "version": 1,
+              "mark": {
+                "opacity": 0.57
+              },
+              "widgetType": "choropleth-map",
+              "encodings": {
+                "color": {
+                  "fieldName": "population",
+                  "displayName": "Population",
+                  "scale": {
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "blues"
+                    },
+                    "fn": {
+                      "type": "symlog"
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "region": {
+                  "regionType": "custom",
+                  "fieldName": "geo(grid_geometry)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 6,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "yoy_population_map",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "grid_yoy_population_change",
+                  "fields": [
+                    {
+                      "name": "yoy_change",
+                      "expression": "`yoy_change`"
+                    },
+                    {
+                      "name": "h3_id",
+                      "expression": "`h3_id`"
+                    },
+                    {
+                      "name": "geo(grid_geometry)",
+                      "expression": "ST_ASGEOJSON(`grid_geometry`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`yoy_change` <> 0"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "fields": [],
+                  "value": "Year-over-year population change by grid cell"
+                }
+              },
+              "version": 1,
+              "widgetType": "choropleth-map",
+              "encodings": {
+                "color": {
+                  "fieldName": "yoy_change",
+                  "displayName": "YoY change",
+                  "scale": {
+                    "colorRamp": {
+                      "mode": "scheme",
+                      "scheme": "redblue"
+                    },
+                    "domain": {
+                      "mid": 0,
+                      "type": "custom"
+                    },
+                    "type": "quantitative"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "h3_id"
+                  },
+                  {
+                    "fieldName": "yoy_change"
+                  }
+                ],
+                "region": {
+                  "regionType": "custom",
+                  "fieldName": "geo(grid_geometry)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 5,
+            "width": 6,
+            "height": 9
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ]
+}
