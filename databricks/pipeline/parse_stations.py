@@ -13,7 +13,7 @@ def parse_stations():
     geometry_df = spark.read.table("japan_rail.stations.grids_geometry")
 
     # Read the stations list + drop year
-    stations_df = spark.read.table("japan_rail.stations.stations").drop("year")
+    stations_df = spark.read.table("japan_rail.stations.stations")
 
     # Lookup station h3 grid using h3_longlatash3string from lat/long
     stations_df = stations_df.withColumn(
@@ -22,11 +22,18 @@ def parse_stations():
     )
 
     # Join stations df with geometry
+    stations_df = stations_df.withColumn(
+        "name",
+        F.coalesce("name", F.lit("(unnamed)")),
+    )
+
+    # Join stations df with geometry, group by grid and year
     stations_by_grid = (geometry_df
                         .join(stations_df, "h3_id")
-                        .groupBy("h3_id")
+                        .groupBy("h3_id", "year")
                         .agg(F.array_sort(F.collect_set("name"))
-                        .alias("stations")))
+                        .alias("stations"),
+                        F.count(F.lit(1)).alias("station_count")))
 
     # Return df
     return stations_by_grid
