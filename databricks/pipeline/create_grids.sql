@@ -18,3 +18,4 @@ JOIN japan_rail.stations.grids_geometry
     on population_by_grid.h3_id = grids_geometry.h3_id
 JOIN japan_rail.stations.stations_by_grid
     on population_by_grid.h3_id = stations_by_grid.h3_id
+    and population_by_grid.year = stations_by_grid.year
