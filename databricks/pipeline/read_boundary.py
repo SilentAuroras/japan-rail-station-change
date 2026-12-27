@@ -1,6 +1,7 @@
 import geopandas as gpd
 import h3pandas
 from pyspark import pipelines as dp
+from shapely.ops import unary_union
 
 # Table - Grids and geometry defined from Japan's coastline
 @dp.table(
