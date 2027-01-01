@@ -3,6 +3,7 @@
     {
       "name": "dataset1",
       "displayName": "stations",
+      "schema": "stations",
       "config": {
         "version": "1.1",
         "source": "japan_rail.stations.stations",
@@ -51,7 +52,7 @@
               {
                 "order": "year",
                 "range": "current",
-                "offset": -1.0
+                "offset": -1
               }
             ],
             "comment": "Stations in the previous year snapshot"

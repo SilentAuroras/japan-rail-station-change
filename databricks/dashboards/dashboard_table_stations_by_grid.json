@@ -28,6 +28,7 @@
       "queryLines": [
         "SELECT\n",
         "  g.h3_id,\n",
+        "  s.year,\n",
         "  COALESCE(SIZE(s.stations), 0) AS station_count,\n",
         "  ST_GeomFromWKT(g.geometry_wkt, 4326) AS grid_geometry\n",
         "FROM\n",
@@ -116,8 +117,12 @@
       "schema": "stations",
       "config": {
         "version": "1.1",
-        "source": "SELECT\n  g.h3_id,\n  p.population,\n  COALESCE(SIZE(s.stations), 0) AS station_count,\n  CASE WHEN COALESCE(SIZE(s.stations), 0) > 0 AND p.population IS NOT NULL\n    THEN p.population / SIZE(s.stations)\n  END AS population_per_station\nFROM japan_rail.stations.grids_geometry AS g\nLEFT JOIN japan_rail.stations.population_by_grid AS p\n  ON p.h3_id = g.h3_id AND p.year = 2026\nLEFT JOIN japan_rail.stations.stations_by_grid AS s\n  ON s.h3_id = g.h3_id",
+        "source": "SELECT\n  y.year,\n  g.h3_id,\n  p.population,\n  COALESCE(SIZE(s.stations), 0) AS station_count,\n  CASE WHEN COALESCE(SIZE(s.stations), 0) > 0 AND p.population IS NOT NULL\n    THEN p.population / SIZE(s.stations)\n  END AS population_per_station\nFROM (SELECT DISTINCT year FROM japan_rail.stations.stations_by_grid) AS y\nCROSS JOIN japan_rail.stations.grids_geometry AS g\nLEFT JOIN japan_rail.stations.population_by_grid AS p\n  ON p.h3_id = g.h3_id AND p.year = y.year\nLEFT JOIN japan_rail.stations.stations_by_grid AS s\n  ON s.h3_id = g.h3_id AND s.year = y.year",
         "dimensions": [
+          {
+            "name": "year",
+            "expr": "year"
+          },
           {
             "name": "h3_id",
             "expr": "h3_id"
@@ -545,9 +550,43 @@
             "name": "year_filter",
             "queries": [
               {
-                "name": "dashboards/01f201547cb71c8fbcf1ed25e0a0c328/datasets/01f20157f9231cdaa9e8de6c91c13199_year",
+                "name": "dashboards/01f1ff36e25b160fa363bdb5ffac12e9/datasets/01f20161314c111fbcc8789e86d282b1_year",
                 "query": {
                   "datasetName": "grid_yoy_change_map",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ff36e25b160fa363bdb5ffac12e9/datasets/01f20161314c112194dbe4d6c6dbf9a4_year",
+                "query": {
+                  "datasetName": "grid_population_stations",
+                  "fields": [
+                    {
+                      "name": "year",
+                      "expression": "`year`"
+                    },
+                    {
+                      "name": "year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ff36e25b160fa363bdb5ffac12e9/datasets/01f20161314c111ea59b51ad699c42f8_year",
+                "query": {
+                  "datasetName": "h3_grid_station_map_sql",
                   "fields": [
                     {
                       "name": "year",
@@ -588,7 +627,15 @@
                 "fields": [
                   {
                     "fieldName": "year",
-                    "queryName": "dashboards/01f201547cb71c8fbcf1ed25e0a0c328/datasets/01f20157f9231cdaa9e8de6c91c13199_year"
+                    "queryName": "dashboards/01f1ff36e25b160fa363bdb5ffac12e9/datasets/01f20161314c111fbcc8789e86d282b1_year"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "dashboards/01f1ff36e25b160fa363bdb5ffac12e9/datasets/01f20161314c112194dbe4d6c6dbf9a4_year"
+                  },
+                  {
+                    "fieldName": "year",
+                    "queryName": "dashboards/01f1ff36e25b160fa363bdb5ffac12e9/datasets/01f20161314c111ea59b51ad699c42f8_year"
                   }
                 ]
               }
