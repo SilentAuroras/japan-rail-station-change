@@ -36,8 +36,8 @@ The purpose of this project is to help identify areas in Japan that are underser
 
 ### Deployment
 
-1. Databricks DAB is used to deploy the pipeline, a YAML file is created to deploy this pipeline [dab](databricks/databricks.yml)
-2. Run the SQL commands to create catalog, schema, volumes [create-env.sql](databricks/create-env.sql)
+1. Databricks DAB is used to deploy the pipeline, a YAML file is created to deploy this pipeline [dab](databricks.yml)
+2. Run the SQL commands to create catalog, schema, volumes [create-env.sql](create-env.sql)
 3. Deployment steps as follows:
    ```bash
    databricks bundle validate

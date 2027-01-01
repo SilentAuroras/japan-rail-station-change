@@ -20,6 +20,13 @@ Three versions of the project exist within the repo, each with their respective 
   CREATE CATALOG japan_rail;
 ```
 
+3. Deploy using terraform
+```bash
+az login
+cd databricks/terraform/
+terraform init
+terraform apply 
+```
 ## Data Preparation
 
 ### Station Data
