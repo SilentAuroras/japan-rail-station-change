@@ -29,4 +29,11 @@ resource "databricks_pipeline" "station_changes" {
       include = "${databricks_repo.rail_repo.path}/databricks/pipeline/**"
     }
   }
+
+  // MLFlow experiments
+  library {
+    glob {
+      include = "${databricks_repo.rail_repo.path}/databricks/mlflow/**"
+    }
+  }
 }
